@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPA・単位計算機｜キャンパスライフ研究所</title>
+<meta name="description" content="成績と単位数を入れるだけでGPAと取得単位を計算。目標GPAに必要な平均点の逆算もできます。登録不要・無料。">
+<meta property="og:title" content="GPA・単位計算機｜キャンパスライフ研究所">
+<meta property="og:description" content="成績と単位数を入れるだけでGPAと取得単位がすぐ分かります。目標GPAまでの逆算もできます。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<style>
+  :root{--ink:#243044;--muted:#687386;--accent:#e07840;--accent2:#2f7f76;--bg:#fff8f1;--card:#fff;--line:#eadfd2}
+  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
+  main{max-width:760px;margin:0 auto;padding:28px 18px 48px}
+  h1{font-size:28px;margin:0 0 6px} .lead{color:var(--muted);line-height:1.7;margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 4px 18px rgba(120,80,40,.06)}
+  h2{font-size:17px;margin:0 0 12px}
+  .row{display:grid;grid-template-columns:1fr 92px 92px 36px;gap:8px;margin-bottom:8px;align-items:center}
+  input,select{width:100%;padding:10px;border:1px solid #d8dee8;border-radius:10px;font-size:15px;background:#fff;color:var(--ink)}
+  .del{border:none;background:#f3e7da;border-radius:10px;height:40px;cursor:pointer;font-size:16px}
+  button.primary{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:12px 18px;font-size:15px;cursor:pointer}
+  button.ghost{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-size:15px;cursor:pointer}
+  .results{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+  .result{background:#fdf1e6;border-radius:14px;padding:16px 6px}
+  .result b{display:block;font-size:30px;color:var(--accent)} .result span{font-size:13px;color:var(--muted)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px} label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
+  #targetOut{line-height:1.8;margin-top:12px;background:#eef7f5;border-radius:12px;padding:12px 14px;display:none}
+  .note{font-size:13px;color:var(--muted);line-height:1.8}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px} a{color:var(--accent2)}
+  @media(max-width:560px){.row{grid-template-columns:1fr 76px 76px 32px}.results,.grid3{grid-template-columns:1fr 1fr 1fr}.result b{font-size:23px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎓 GPA・単位計算機</h1>
+  <p class="lead">科目の成績と単位数を入れるだけで、GPAと取得単位がすぐ分かります。入力した内容はこのページの外に送信されません。</p>
+
+  <section class="card">
+    <h2>科目を入れる</h2>
+    <div id="rows"></div>
+    <button class="ghost" id="add">＋ 科目を追加</button> <button class="ghost" id="clear">入力をリセット</button> <button class="ghost" id="copy">結果をコピー</button> <span id="copyMsg" class="note"></span>
+    <p class="note">成績の換算：S=4.0 / A=3.0 / B=2.0 / C=1.0 / D・F=0（不合格）。大学によって換算や不合格科目の扱いが違うので、公式の計算方法も確認してね。</p>
+  </section>
+
+  <section class="card">
+    <div class="results">
+      <div class="result"><b id="gpa">—</b><span>GPA</span></div>
+      <div class="result"><b id="earned">0</b><span>取得単位</span></div>
+      <div class="result"><b id="total">0</b><span>履修単位（合計）</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>目標GPAまで、あとどれくらい？</h2>
+    <div class="grid3">
+      <div><label>今のGPA</label><input id="curGpa" type="number" step="0.01" min="0" max="4" placeholder="2.80"></div>
+      <div><label>今までの単位数</label><input id="curCr" type="number" step="1" min="0" placeholder="60"></div>
+      <div><label>目標GPA</label><input id="goalGpa" type="number" step="0.01" min="0" max="4" placeholder="3.00"></div>
+    </div>
+    <div style="margin-top:10px"><label>これから取る予定の単位数</label><input id="planCr" type="number" step="1" min="0" placeholder="20"></div>
+    <p style="margin:14px 0 0"><button class="primary" id="calcTarget">必要な平均点を計算</button></p>
+    <div id="targetOut"></div>
+  </section>
+
+  <section class="card">
+    <h2>よくある質問</h2>
+    <p class="note"><b>GPAの計算式は？</b><br>（成績ポイント × 単位数）の合計 ÷ 履修単位の合計です。2単位のS（4.0）と1単位のB（2.0）なら、(4×2＋2×1)÷3＝3.33になります。</p>
+    <p class="note"><b>落とした科目は入れる？</b><br>多くの大学では不合格もGPAに含まれます。含まれない大学もあるので、両方試して比べるのがおすすめです。</p>
+  </section>
+
+  <footer>大学生の節約・学割まとめは <a href="https://campus-note.hateblo.jp/">キャンパスライフ研究所</a> へ</footer>
+</main>
+<script>
+const POINTS={S:4,A:3,B:2,C:1,F:0};
+const rowsEl=document.getElementById('rows');
+function addRow(name='',grade='A',cr=2){
+  const d=document.createElement('div');d.className='row';
+  d.innerHTML=`<input placeholder="科目名（任意）" value="${name}">
+    <select>${Object.keys(POINTS).map(g=>`<option value="${g}"${g===grade?' selected':''}>${g==='F'?'D・F':g}</option>`).join('')}</select>
+    <input type="number" min="0" step="0.5" value="${cr}" aria-label="単位数">
+    <button class="del" aria-label="削除">×</button>`;
+  d.querySelector('.del').onclick=()=>{d.remove();calc();};
+  d.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calc));
+  rowsEl.appendChild(d);calc();
+}
+function calc(){
+  let pts=0,total=0,earned=0;
+  rowsEl.querySelectorAll('.row').forEach(r=>{
+    const g=r.querySelector('select').value;
+    const cr=parseFloat(r.querySelectorAll('input')[1].value)||0;
+    if(cr<=0)return;
+    pts+=POINTS[g]*cr;total+=cr;if(g!=='F')earned+=cr;
+  });
+  document.getElementById('gpa').textContent=total?(pts/total).toFixed(2):'—';
+  document.getElementById('earned').textContent=earned;
+  document.getElementById('total').textContent=total;
+}
+document.getElementById('add').onclick=()=>addRow();
+addRow('', 'S', 2);addRow('', 'A', 2);addRow('', 'B', 1);
+
+document.getElementById('calcTarget').onclick=()=>{
+  const cur=parseFloat(document.getElementById('curGpa').value);
+  const curCr=parseFloat(document.getElementById('curCr').value);
+  const goal=parseFloat(document.getElementById('goalGpa').value);
+  const plan=parseFloat(document.getElementById('planCr').value);
+  const out=document.getElementById('targetOut');out.style.display='block';
+  if([cur,curCr,goal,plan].some(v=>isNaN(v))||plan<=0){out.textContent='4つの欄を全部入れてね。';return;}
+  const need=(goal*(curCr+plan)-cur*curCr)/plan;
+  if(need<=0)out.innerHTML=`今の時点で目標GPA <b>${goal.toFixed(2)}</b> に届いてるよ。このまま単位を落とさないのが大事。`;
+  else if(need>4)out.innerHTML=`予定の${plan}単位だけでは、平均 <b>${need.toFixed(2)}</b> が必要で、満点4.0でも届かない計算。取る単位数を増やすか、目標を少し下げると現実的になるよ。`;
+  else out.innerHTML=`これからの${plan}単位で平均 <b>${need.toFixed(2)}</b> を取れば、GPA <b>${goal.toFixed(2)}</b> に届くよ。目安は ${need>=3.5?'ほぼS中心':need>=3?'A中心でSも混ぜる':need>=2?'B中心で大丈夫':'C中心でも届く'} くらい。`;
+};
+
+function save(){
+  const data=[...rowsEl.querySelectorAll('.row')].map(r=>({name:r.querySelectorAll('input')[0].value,grade:r.querySelector('select').value,cr:r.querySelectorAll('input')[1].value}));
+  try{localStorage.setItem('gpa-rows',JSON.stringify(data));}catch(e){}
+}
+const _calc=calc; calc=function(){_calc();save();};
+document.getElementById('clear').onclick=()=>{rowsEl.innerHTML='';try{localStorage.removeItem('gpa-rows');}catch(e){} addRow('','S',2);addRow('','A',2);addRow('','B',1);};
+document.getElementById('copy').onclick=async()=>{
+  const t=`GPA ${document.getElementById('gpa').textContent}／取得単位 ${document.getElementById('earned').textContent}／履修単位 ${document.getElementById('total').textContent}`;
+  try{await navigator.clipboard.writeText(t);document.getElementById('copyMsg').textContent='コピーしたよ♪';}
+  catch(e){document.getElementById('copyMsg').textContent=t;}
+};
+try{
+  const saved=JSON.parse(localStorage.getItem('gpa-rows')||'null');
+  if(Array.isArray(saved)&&saved.length){rowsEl.innerHTML='';saved.forEach(d=>addRow(d.name||'',POINTS[d.grade]!==undefined?d.grade:'A',parseFloat(d.cr)||2));}
+}catch(e){}
+</script>
+</body>
+</html>
