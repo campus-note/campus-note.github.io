@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>レポート文字数カウンター｜キャンパスライフ研究所</title>
+<meta name="description" content="レポートの文字数、改行・空白を除いた文字数、原稿用紙換算、目標文字数までの残りをその場で数える無料ツール。">
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;margin:0;background:#f6f8fb;color:#1f2937}
+main{max-width:860px;margin:0 auto;padding:28px 18px 48px}h1{font-size:28px;margin:0 0 8px}.sub{color:#64748b;margin:0 0 20px}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 24px rgba(15,23,42,.08);margin-bottom:16px}
+textarea{width:100%;min-height:260px;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:12px;padding:14px;font-size:16px;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#eef6ff;border-radius:12px;padding:14px}.stat b{display:block;font-size:26px}.stat span{color:#475569;font-size:13px}
+label{font-weight:700}input{width:130px;padding:9px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}
+button{border:0;border-radius:10px;padding:10px 16px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}button.sub2{background:#e2e8f0;color:#334155}
+.bar{height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:#22c55e;transition:width .2s}
+footer{text-align:center;color:#64748b;font-size:14px}a{color:#2563eb}
+</style></head><body><main>
+<h1>レポート文字数カウンター</h1><p class="sub">貼るだけで、文字数・原稿用紙換算・目標までの残りが分かります。入力内容は保存されません。</p>
+<section class="card"><textarea id="text" placeholder="ここにレポート本文を貼ってください"></textarea>
+<p><label>目標文字数 <input id="target" type="number" min="0" value="2000"> 字</label></p>
+<div class="bar"><i id="bar"></i></div><p id="remain"></p>
+<p><button id="copy">結果をコピー</button> <button class="sub2" id="clear">クリア</button></p></section>
+<section class="card"><div class="grid">
+<div class="stat"><b id="all">0</b><span>総文字数（改行含む）</span></div>
+<div class="stat"><b id="nonspace">0</b><span>空白・改行を除く</span></div>
+<div class="stat"><b id="lines">0</b><span>行数</span></div>
+<div class="stat"><b id="genko">0</b><span>400字詰め原稿用紙換算</span></div>
+<div class="stat"><b id="reading">0分</b><span>音読の目安（約350字/分）</span></div>
+</div></section>
+<section class="card"><h2>よくある指定の目安</h2><p>800字は原稿用紙2枚、2000字は5枚、4000字は10枚が目安です。大学や授業によって「空白・改行を含む／含まない」の扱いが違うので、提出要項の数え方に合わせて上の2つの数字を使い分けてください。</p></section>
+<footer><a href="https://campus-note.hateblo.jp/">キャンパスライフ研究所</a> ／ <a href="https://campus-note.github.io/">GPA・単位計算機</a></footer>
+</main><script>
+const $=id=>document.getElementById(id);
+function update(){const t=$('text').value;const all=[...t].length;const non=[...t.replace(/[\s　]/g,'')].length;
+const lines=t?t.split(/\r\n|\r|\n/).length:0;const target=Math.max(0,Number($('target').value)||0);
+$('all').textContent=all.toLocaleString();$('nonspace').textContent=non.toLocaleString();$('lines').textContent=lines.toLocaleString();
+$('genko').textContent=(non/400).toFixed(1)+'枚';$('reading').textContent=non?Math.max(1,Math.round(non/350))+'分':'0分';
+const pct=target?Math.min(100,non/target*100):0;$('bar').style.width=pct+'%';
+$('remain').textContent=!target?'目標文字数を入れると、残りを表示します。':non>=target?`目標達成！ ${ (non-target).toLocaleString()}字オーバーしています。`:`目標まであと ${(target-non).toLocaleString()}字（${pct.toFixed(0)}%）`;}
+$('text').addEventListener('input',update);$('target').addEventListener('input',update);
+$('clear').onclick=()=>{$('text').value='';update();$('text').focus()};
+$('copy').onclick=async()=>{const s=`文字数：${$('nonspace').textContent}字（空白・改行を除く）／総文字数：${$('all').textContent}字／原稿用紙換算：${$('genko').textContent}`;await navigator.clipboard.writeText(s);$('copy').textContent='コピーしたよ';setTimeout(()=>$('copy').textContent='結果をコピー',1500)};
+update();
+</script></body></html>
