@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>参考文献メーカー｜本・論文・Webをコピペで作成 - キャンパスライフ研究所</title>
+<meta name="description" content="本・論文・Webサイトの情報を入れるだけで、レポートの参考文献リストと本文中の引用表記をSIST02・APA形式に整える無料ツール。複数件の一覧作成と一括コピーに対応。">
+<meta property="og:title" content="参考文献メーカー｜キャンパスライフ研究所">
+<meta property="og:description" content="本・論文・Webの参考文献を、入力してコピペで作れます。">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;margin:0;background:#f6f8fb;color:#1f2937}
+main{max-width:900px;margin:0 auto;padding:28px 18px 48px}h1{font-size:28px;margin:0 0 8px}.sub{color:#64748b;margin:0 0 20px;line-height:1.7}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 24px rgba(15,23,42,.08);margin-bottom:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tabs button{background:#e2e8f0;color:#334155}.tabs button.active{background:#2563eb;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}label{font-weight:700;font-size:14px;display:block}
+input,select{width:100%;margin-top:6px;padding:10px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;background:#fff}
+.req{color:#dc2626;font-size:12px}.hint{color:#64748b;font-size:13px;line-height:1.6}
+button{border:0;border-radius:10px;padding:10px 16px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}button.sub2{background:#e2e8f0;color:#334155}button.danger{background:#fee2e2;color:#991b1b;padding:6px 10px}
+.out{background:#eef6ff;border-radius:12px;padding:14px;line-height:1.8;word-break:break-all;white-space:pre-wrap}.warn{color:#b45309;font-weight:700;line-height:1.7}
+ol{padding-left:24px;line-height:1.8}li{margin-bottom:12px;word-break:break-all}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+footer{text-align:center;color:#64748b;font-size:14px;line-height:2}a{color:#2563eb}
+</style></head><body><main>
+<h1>参考文献メーカー</h1>
+<p class="sub">本・論文・Webサイトの情報を入れるだけで、レポート末尾の参考文献と本文中の引用表記を作れます。入力内容はこのブラウザの中だけに保存され、外部へ送信されません。</p>
+
+<section class="card">
+<div class="tabs" role="tablist">
+<button type="button" data-type="book" class="active">本</button>
+<button type="button" data-type="paper">論文</button>
+<button type="button" data-type="web">Webサイト</button>
+</div>
+<div class="grid">
+<label>形式
+<select id="style"><option value="sist">SIST02（日本の大学レポート向け）</option><option value="apa">APA第7版（日本語文献向け）</option></select></label>
+<label>著者名・団体名 <span class="req">必須</span><input id="author" placeholder="例：山田太郎"></label>
+<label><span id="titleLabel">書名</span> <span class="req">必須</span><input id="title" placeholder="例：レポートの書き方入門"></label>
+<label>発行年・公開年 <span class="req">必須</span><input id="year" inputmode="numeric" placeholder="例：2024"></label>
+<label data-show="book">出版社 <span class="req">必須</span><input id="publisher" placeholder="例：○○出版"></label>
+<label data-show="book paper">引用ページ・掲載ページ<input id="pages" placeholder="例：45-52"></label>
+<label data-show="paper" hidden>雑誌名 <span class="req">必須</span><input id="journal" placeholder="例：○○学会誌"></label>
+<label data-show="paper" hidden>巻<input id="volume" placeholder="例：12"></label>
+<label data-show="paper" hidden>号<input id="issue" placeholder="例：3"></label>
+<label data-show="paper" hidden>DOI<input id="doi" placeholder="例：10.1234/abcd.123"></label>
+<label data-show="web" hidden>サイト名 <span class="req">必須</span><input id="site" placeholder="例：○○省"></label>
+<label data-show="web" hidden>URL <span class="req">必須</span><input id="url" inputmode="url" placeholder="https://example.com/page"></label>
+<label data-show="web" hidden>閲覧日<input id="accessed" type="date"></label>
+</div>
+<p class="hint">著者が分からないWebページは、運営している会社・団体・省庁名を入れてください。担当教員から形式の指定がある場合は、そちらを優先してください。</p>
+<p id="warn" class="warn"></p>
+<h2>参考文献リスト用</h2><div id="reference" class="out">入力するとここに表示されます。</div>
+<h2>本文中の引用表記</h2><div id="citation" class="out">入力するとここに表示されます。</div>
+<p class="row"><button id="add">一覧に追加</button><button id="copyOne" class="sub2">参考文献をコピー</button><button id="sample" class="sub2">入力例を入れる</button><button id="clearForm" class="sub2">入力をクリア</button></p>
+</section>
+
+<section class="card">
+<h2>参考文献一覧（<span id="count">0</span>件）</h2>
+<ol id="list"></ol>
+<p id="empty" class="hint">まだ追加されていません。1件作って「一覧に追加」を押してください。</p>
+<p class="row"><button id="copyAll">一覧をまとめてコピー</button><button id="sort" class="sub2">著者名順に並べ替え</button><button id="clearList" class="danger">一覧を全て消す</button></p>
+</section>
+
+<section class="card"><h2>使い方のコツ</h2>
+<p>レポートを書き終えたら、使った本・論文・Webページを1件ずつ追加して、最後に一覧をまとめてコピーするのが楽です。AIに教わった文献は、実在するか・著者と年が合っているかを必ず元のページや書誌情報で確認してください。</p>
+<p><a href="https://campus-note.github.io/counter/">レポート文字数カウンター</a>で文字数も確認できます。</p></section>
+
+<footer><a href="https://campus-note.hateblo.jp/">キャンパスライフ研究所</a> ／ <a href="https://campus-note.github.io/">GPA・単位計算機</a> ／ <a href="https://campus-note.github.io/counter/">レポート文字数カウンター</a></footer>
+</main><script>
+const $=id=>document.getElementById(id);
+let type='book';
+let items=[];
+try{items=JSON.parse(localStorage.getItem('reference-maker-items')||'[]')}catch(e){items=[]}
+const fields=['style','author','title','year','publisher','pages','journal','volume','issue','doi','site','url','accessed'];
+function clean(s){return (s||'').trim().replace(/\s+/g,' ')}
+function data(){const d={type};fields.forEach(f=>d[f]=clean($(f).value));return d}
+function missing(d){
+ const m=[];
+ if(!d.author)m.push('著者名・団体名');
+ if(!d.title)m.push(type==='book'?'書名':type==='paper'?'論文タイトル':'ページタイトル');
+ if(!d.year)m.push('発行年・公開年');
+ if(type==='book'&&!d.publisher)m.push('出版社');
+ if(type==='paper'&&!d.journal)m.push('雑誌名');
+ if(type==='web'&&!d.site)m.push('サイト名');
+ if(type==='web'&&!d.url)m.push('URL');
+ return m;
+}
+function formatReference(d){
+ const a=d.author||'著者未入力',t=d.title||'タイトル未入力',y=d.year||'年未入力';
+ if(d.style==='apa'){
+  if(d.type==='book')return `${a}. (${y}). 『${t}』${d.publisher||'出版社未入力'}.`;
+  if(d.type==='paper'){
+   let s=`${a}. (${y}). ${t}. 『${d.journal||'雑誌名未入力'}』`;
+   if(d.volume)s+=`, ${d.volume}`;
+   if(d.issue)s+=`(${d.issue})`;
+   if(d.pages)s+=`, ${d.pages}`;
+   s+='.';
+   if(d.doi)s+=` https://doi.org/${d.doi.replace(/^https?:\/\/doi\.org\//,'')}`;
+   return s;
+  }
+  let s=`${a}. (${y}). ${t}. ${d.site||'サイト名未入力'}. ${d.url||'URL未入力'}`;
+  if(d.accessed)s+=`（${d.accessed.replaceAll('-','/')}閲覧）`;
+  return s;
+ }
+ if(d.type==='book'){
+  let s=`${a}. ${t}. ${d.publisher||'出版社未入力'}, ${y}`;
+  if(d.pages)s+=`, p.${d.pages}`;
+  return s+'.';
+ }
+ if(d.type==='paper'){
+  let s=`${a}. ${t}. ${d.journal||'雑誌名未入力'}. ${y}`;
+  if(d.volume)s+=`, ${d.volume}`;
+  if(d.issue)s+=`(${d.issue})`;
+  if(d.pages)s+=`, p.${d.pages}`;
+  return s+'.';
+ }
+ let s=`${a}. ${t}. ${d.site||'サイト名未入力'}. ${y}. ${d.url||'URL未入力'}`;
+ if(d.accessed)s+=`, (参照 ${d.accessed.replaceAll('-','-')})`;
+ return s+'.';
+}
+function formatCitation(d){
+ const a=d.author||'著者未入力',y=d.year||'年未入力';
+ return `（${a}, ${y}）／ ${a}（${y}）`;
+}
+function update(){
+ const d=data(),m=missing(d);
+ $('reference').textContent=formatReference(d);
+ $('citation').textContent=formatCitation(d);
+ $('warn').textContent=m.length?`不足しています：${m.join('、')}`:'';
+ localStorage.setItem('reference-maker-draft',JSON.stringify(d));
+}
+function renderList(){
+ $('count').textContent=items.length;
+ $('empty').style.display=items.length?'none':'block';
+ $('list').innerHTML='';
+ items.forEach((item,i)=>{
+  const li=document.createElement('li');
+  li.textContent=item.reference+' ';
+  const b=document.createElement('button');b.className='danger';b.textContent='削除';
+  b.onclick=()=>{items.splice(i,1);saveList();renderList()};
+  li.appendChild(b);$('list').appendChild(li);
+ });
+}
+function saveList(){localStorage.setItem('reference-maker-items',JSON.stringify(items))}
+function setType(next){
+ type=next;
+ document.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('active',b.dataset.type===type));
+ document.querySelectorAll('[data-show]').forEach(el=>{el.hidden=!el.dataset.show.split(' ').includes(type)});
+ $('titleLabel').textContent=type==='book'?'書名':type==='paper'?'論文タイトル':'ページタイトル';
+ update();
+}
+document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>setType(b.dataset.type));
+fields.forEach(f=>$(f).addEventListener('input',update));
+$('accessed').value=new Date().toISOString().slice(0,10);
+try{
+ const draft=JSON.parse(localStorage.getItem('reference-maker-draft')||'null');
+ if(draft){fields.forEach(f=>{if(draft[f])$(f).value=draft[f]});type=draft.type||'book'}
+}catch(e){}
+setType(type);renderList();
+$('add').onclick=()=>{
+ const d=data(),m=missing(d);
+ if(m.length){$('warn').textContent=`追加前に不足を埋めてください：${m.join('、')}`;return}
+ items.push({author:d.author,year:d.year,reference:formatReference(d),citation:formatCitation(d)});
+ saveList();renderList();$('add').textContent='追加したよ';setTimeout(()=>$('add').textContent='一覧に追加',1500);
+};
+async function copyText(text,btn,label){
+ try{await navigator.clipboard.writeText(text);btn.textContent='コピーしたよ'}catch(e){btn.textContent='コピーできませんでした'}
+ setTimeout(()=>btn.textContent=label,1500);
+}
+$('copyOne').onclick=e=>copyText($('reference').textContent,e.currentTarget,'参考文献をコピー');
+$('copyAll').onclick=e=>{
+ if(!items.length){$('warn').textContent='一覧が空です。先に1件追加してください。';return}
+ copyText(items.map((x,i)=>`${i+1}. ${x.reference}`).join('\n'),e.currentTarget,'一覧をまとめてコピー');
+};
+$('sort').onclick=()=>{items.sort((a,b)=>a.author.localeCompare(b.author,'ja'));saveList();renderList()};
+$('clearList').onclick=()=>{if(confirm('参考文献一覧を全て消しますか？')){items=[];saveList();renderList()}};
+$('clearForm').onclick=()=>{fields.forEach(f=>{if(f!=='style')$(f).value=''});$('accessed').value=new Date().toISOString().slice(0,10);update()};
+$('sample').onclick=()=>{
+ if(type==='book')Object.assign({},{}),$('author').value='山田太郎',$('title').value='レポートの書き方入門',$('year').value='2024',$('publisher').value='キャンパス出版',$('pages').value='45-52';
+ if(type==='paper')$('author').value='佐藤花子',$('title').value='大学生の学習習慣に関する研究',$('year').value='2025',$('journal').value='高等教育研究',$('volume').value='12',$('issue').value='3',$('pages').value='101-115',$('doi').value='';
+ if(type==='web')$('author').value='文部科学省',$('title').value='大学教育に関する調査結果',$('year').value='2026',$('site').value='文部科学省',$('url').value='https://www.mext.go.jp/example.html',$('accessed').value=new Date().toISOString().slice(0,10);
+ update();
+};
+</script></body></html>
