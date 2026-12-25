@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>単位キャッチ | キャンパスライフ研究所</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#1b2a4a,#0e1626);color:#fff;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:16px}
+  h1{font-size:26px;margin:4px 0 2px;letter-spacing:.04em}
+  .sub{opacity:.75;font-size:13px;margin-bottom:12px;text-align:center}
+  #hud{display:flex;gap:18px;font-weight:700;font-size:16px;margin-bottom:10px}
+  #hud span b{color:#ffd76a;font-size:20px}
+  #wrap{position:relative;width:min(420px,94vw)}
+  canvas{width:100%;aspect-ratio:3/4;display:block;background:linear-gradient(180deg,#24365e,#16233f);border:2px solid rgba(255,255,255,.25);border-radius:16px;touch-action:none}
+  #overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,16,30,.72);border-radius:16px;text-align:center;padding:20px}
+  #overlay h2{margin:0;font-size:24px}
+  #overlay p{margin:0;line-height:1.7;font-size:14px;opacity:.9}
+  button{font-size:17px;font-weight:700;padding:12px 34px;border:0;border-radius:999px;background:#ffd76a;color:#3a2b00;cursor:pointer}
+  button:active{transform:scale(.97)}
+  .foot{opacity:.55;font-size:12px;margin-top:12px;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<h1>🎓 単位キャッチ</h1>
+<div class="sub">落ちてくる単位をキャッチして、落単（F）は避けよう！制限時間30秒。</div>
+<div id="hud"><span>単位 <b id="score">0</b></span><span>残り <b id="time">30</b>秒</span><span>ベスト <b id="best">0</b></span></div>
+<div id="wrap">
+  <canvas id="game" width="420" height="560"></canvas>
+  <div id="overlay">
+    <h2 id="ovTitle">単位キャッチ</h2>
+    <p id="ovText">指やマウスを左右に動かして学生を操作。<br>📚 単位 = +2 ／ ⭐ S評価 = +5 ／ ☕ コーヒー = 時間+3秒<br>💀 落単Fを取ると −4単位！</p>
+    <button id="startBtn">スタート</button>
+  </div>
+</div>
+<div class="foot">キャンパスライフ研究所のミニゲーム試作版<br>キーボードの ← → でも動かせます</div>
+<script>
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+const W=cv.width,H=cv.height;
+const scoreEl=document.getElementById('score'),timeEl=document.getElementById('time'),bestEl=document.getElementById('best');
+const overlay=document.getElementById('overlay'),ovTitle=document.getElementById('ovTitle'),ovText=document.getElementById('ovText'),startBtn=document.getElementById('startBtn');
+let best=+(localStorage.getItem('creditCatchBest')||0);bestEl.textContent=best;
+let playing=false,score=0,timeLeft=30,items=[],spawnT=0,last=0,keys={};
+const player={x:W/2,y:H-52,w:56};
+const TYPES=[
+ {emoji:'📚',label:'単位',pts:2,w:52},
+ {emoji:'⭐',label:'S',pts:5,w:10},
+ {emoji:'☕',label:'+3秒',pts:0,time:3,w:8},
+ {emoji:'💀',label:'F',pts:-4,w:30},
+];
+function pickType(){let r=Math.random()*100;for(const t of TYPES){if(r<t.w)return t;r-=t.w;}return TYPES[0];}
+function spawn(){const t=pickType();items.push({t,x:28+Math.random()*(W-56),y:-30,vy:2.1+Math.random()*1.6+(30-timeLeft)*0.045,rot:(Math.random()-.5)*.4});}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;
+ for(let x=0;x<=W;x+=42){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+ ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(0,H-26,W,26);
+ for(const it of items){
+   ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot);
+   ctx.font='34px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillText(it.t.emoji,0,0);
+   ctx.font='bold 12px sans-serif';ctx.fillStyle=it.t.pts<0?'#ff8a8a':'#ffd76a';
+   ctx.fillText(it.t.label,0,26);ctx.restore();
+ }
+ ctx.font='44px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText('🧑‍🎓',player.x,player.y);
+ ctx.fillStyle='rgba(255,215,106,.9)';
+ ctx.beginPath();ctx.ellipse(player.x,player.y+30,player.w/2,7,0,0,Math.PI*2);ctx.fill();
+}
+function end(){
+ playing=false;
+ const isBest=score>best;
+ if(isBest){best=score;localStorage.setItem('creditCatchBest',best);bestEl.textContent=best;}
+ const rank=score>=60?'首席レベル🏆':score>=44?'優等生✨':score>=28?'無事進級🎉':score>=14?'ギリギリ進級😅':'留年危機…💦';
+ ovTitle.textContent=rank;
+ ovText.innerHTML='獲得した単位は <b style="color:#ffd76a;font-size:20px">'+score+'単位</b>'+(isBest?'<br>自己ベスト更新！':'<br>ベストは'+best+'単位')+'<br>もう一学期いく？';
+ startBtn.textContent='もう一度';
+ overlay.style.display='flex';
+}
+function loop(ts){
+ if(!playing)return;
+ const dt=Math.min(50,ts-last);last=ts;
+ timeLeft-=dt/1000;
+ if(timeLeft<=0){timeLeft=0;timeEl.textContent=0;draw();end();return;}
+ timeEl.textContent=Math.ceil(timeLeft);
+ if(keys.ArrowLeft)player.x-=5.2;
+ if(keys.ArrowRight)player.x+=5.2;
+ player.x=Math.max(30,Math.min(W-30,player.x));
+ spawnT-=dt;
+ if(spawnT<=0){spawn();spawnT=Math.max(300,620-(30-timeLeft)*9);}
+ for(const it of items)it.y+=it.vy*(dt/16.7);
+ items=items.filter(it=>{
+   if(it.y>player.y-34&&it.y<player.y+22&&Math.abs(it.x-player.x)<player.w/2+12){
+     score=Math.max(0,score+it.t.pts);
+     if(it.t.time)timeLeft=Math.min(45,timeLeft+it.t.time);
+     scoreEl.textContent=score;
+     return false;
+   }
+   return it.y<H+40;
+ });
+ draw();
+ requestAnimationFrame(loop);
+}
+function start(){
+ score=0;timeLeft=30;items=[];spawnT=0;player.x=W/2;
+ scoreEl.textContent=0;timeEl.textContent=30;
+ overlay.style.display='none';playing=true;last=performance.now();
+ requestAnimationFrame(loop);
+}
+startBtn.addEventListener('click',start);
+function moveTo(clientX){
+ const r=cv.getBoundingClientRect();
+ player.x=(clientX-r.left)/r.width*W;
+}
+cv.addEventListener('pointermove',e=>moveTo(e.clientX));
+cv.addEventListener('pointerdown',e=>moveTo(e.clientX));
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '&&!playing)start();});
+addEventListener('keyup',e=>keys[e.key]=false);
+draw();
+</script>
+</body>
+</html>
