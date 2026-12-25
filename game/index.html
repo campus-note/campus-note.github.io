@@ -6,111 +6,189 @@
 <title>単位キャッチ | キャンパスライフ研究所</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#1b2a4a,#0e1626);color:#fff;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:16px}
-  h1{font-size:26px;margin:4px 0 2px;letter-spacing:.04em}
-  .sub{opacity:.75;font-size:13px;margin-bottom:12px;text-align:center}
-  #hud{display:flex;gap:18px;font-weight:700;font-size:16px;margin-bottom:10px}
-  #hud span b{color:#ffd76a;font-size:20px}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:radial-gradient(120% 90% at 50% 0%,#27406e 0%,#16233f 55%,#0b1322 100%);color:#fff;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:16px;overflow-x:hidden}
+  h1{font-size:28px;margin:4px 0 2px;letter-spacing:.04em;text-shadow:0 0 18px rgba(255,215,106,.55)}
+  .sub{opacity:.8;font-size:13px;margin-bottom:12px;text-align:center}
+  #hud{display:flex;gap:16px;font-weight:700;font-size:15px;margin-bottom:10px;align-items:baseline}
+  #hud b{color:#ffd76a;font-size:21px;display:inline-block}
+  #hud b.pop{animation:pop .28s ease}
+  #combo{color:#7ef0c9;min-width:74px;text-align:left}
+  @keyframes pop{40%{transform:scale(1.45)}}
   #wrap{position:relative;width:min(420px,94vw)}
-  canvas{width:100%;aspect-ratio:3/4;display:block;background:linear-gradient(180deg,#24365e,#16233f);border:2px solid rgba(255,255,255,.25);border-radius:16px;touch-action:none}
-  #overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,16,30,.72);border-radius:16px;text-align:center;padding:20px}
-  #overlay h2{margin:0;font-size:24px}
-  #overlay p{margin:0;line-height:1.7;font-size:14px;opacity:.9}
-  button{font-size:17px;font-weight:700;padding:12px 34px;border:0;border-radius:999px;background:#ffd76a;color:#3a2b00;cursor:pointer}
-  button:active{transform:scale(.97)}
+  canvas{width:100%;aspect-ratio:3/4;display:block;background:linear-gradient(180deg,#24365e,#131f38);border:2px solid rgba(255,255,255,.28);border-radius:16px;touch-action:none;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 34px rgba(80,140,255,.25)}
+  #overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,16,30,.72);border-radius:16px;text-align:center;padding:20px;backdrop-filter:blur(2px)}
+  #overlay h2{margin:0;font-size:25px;text-shadow:0 0 16px rgba(255,215,106,.6)}
+  #overlay p{margin:0;line-height:1.7;font-size:14px;opacity:.92}
+  button{font-size:17px;font-weight:800;padding:12px 36px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffe28a,#ffc93c);color:#3a2b00;cursor:pointer;box-shadow:0 6px 22px rgba(255,201,60,.45);animation:breathe 1.6s ease-in-out infinite}
+  button:active{transform:scale(.95)}
+  @keyframes breathe{50%{transform:scale(1.05)}}
   .foot{opacity:.55;font-size:12px;margin-top:12px;text-align:center;line-height:1.6}
+  .foot a{color:#9fc2ff}
 </style>
 </head>
 <body>
 <h1>🎓 単位キャッチ</h1>
 <div class="sub">落ちてくる単位をキャッチして、落単（F）は避けよう！制限時間30秒。</div>
-<div id="hud"><span>単位 <b id="score">0</b></span><span>残り <b id="time">30</b>秒</span><span>ベスト <b id="best">0</b></span></div>
+<div id="hud"><span>単位 <b id="score">0</b></span><span>残り <b id="time">30</b>秒</span><span>ベスト <b id="best">0</b></span><span id="combo"></span></div>
 <div id="wrap">
   <canvas id="game" width="420" height="560"></canvas>
   <div id="overlay">
     <h2 id="ovTitle">単位キャッチ</h2>
-    <p id="ovText">指やマウスを左右に動かして学生を操作。<br>📚 単位 = +2 ／ ⭐ S評価 = +5 ／ ☕ コーヒー = 時間+3秒<br>💀 落単Fを取ると −4単位！</p>
-    <button id="startBtn">スタート</button>
+    <p id="ovText">指やマウスを左右に動かして学生を操作。<br>📚 単位 = +2 ／ ⭐ S評価 = +5 ／ ☕ コーヒー = 時間+3秒<br>💀 落単Fを取ると −4単位！連続キャッチでコンボ表示🔥</p>
+    <button id="startBtn">▶ スタート</button>
   </div>
 </div>
-<div class="foot">キャンパスライフ研究所のミニゲーム試作版<br>キーボードの ← → でも動かせます</div>
+<div class="foot">キャンパスライフ研究所のミニゲーム<br>キーボードの ← → でも動かせます<br>
+<a href="../">GPA・単位計算機</a> ／ <a href="../counter/">レポート文字数カウンター</a> ／ <a href="../references/">参考文献メーカー</a></div>
 <script>
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 const W=cv.width,H=cv.height;
-const scoreEl=document.getElementById('score'),timeEl=document.getElementById('time'),bestEl=document.getElementById('best');
+const scoreEl=document.getElementById('score'),timeEl=document.getElementById('time'),bestEl=document.getElementById('best'),comboEl=document.getElementById('combo');
 const overlay=document.getElementById('overlay'),ovTitle=document.getElementById('ovTitle'),ovText=document.getElementById('ovText'),startBtn=document.getElementById('startBtn');
 let best=+(localStorage.getItem('creditCatchBest')||0);bestEl.textContent=best;
-let playing=false,score=0,timeLeft=30,items=[],spawnT=0,last=0,keys={};
-const player={x:W/2,y:H-52,w:56};
+let playing=false,score=0,timeLeft=30,items=[],particles=[],floaters=[],spawnT=0,last=0,keys={},combo=0,shake=0,flash=0,flashColor='255,80,80',squash=0,frame=0;
+const player={x:W/2,y:H-52,w:56,px:W/2};
+const stars=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.4,s:Math.random()*.5+.15,tw:Math.random()*6.28}));
 const TYPES=[
- {emoji:'📚',label:'単位',pts:2,w:52},
- {emoji:'⭐',label:'S',pts:5,w:10},
- {emoji:'☕',label:'+3秒',pts:0,time:3,w:8},
- {emoji:'💀',label:'F',pts:-4,w:30},
+ {emoji:'📚',label:'単位',pts:2,w:52,color:'#ffd76a'},
+ {emoji:'⭐',label:'S',pts:5,w:10,color:'#ffe94d'},
+ {emoji:'☕',label:'+3秒',pts:0,time:3,w:8,color:'#7ef0c9'},
+ {emoji:'💀',label:'F',pts:-4,w:30,color:'#ff8a8a'},
 ];
 function pickType(){let r=Math.random()*100;for(const t of TYPES){if(r<t.w)return t;r-=t.w;}return TYPES[0];}
-function spawn(){const t=pickType();items.push({t,x:28+Math.random()*(W-56),y:-30,vy:2.1+Math.random()*1.6+(30-timeLeft)*0.045,rot:(Math.random()-.5)*.4});}
+function spawn(){const t=pickType();items.push({t,x:28+Math.random()*(W-56),y:-30,vy:2.1+Math.random()*1.6+(30-timeLeft)*0.045,rot:(Math.random()-.5)*.4,vr:(Math.random()-.5)*.02,born:frame});}
+function burst(x,y,color,n,power){
+  for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(Math.random()*.9+.25)*power;
+    particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.4,life:1,decay:.018+Math.random()*.02,r:2+Math.random()*3.4,color});}
+}
+function floater(x,y,text,color,size){floaters.push({x,y,text,color,size:size||22,life:1});}
+function popHud(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
 function draw(){
- ctx.clearRect(0,0,W,H);
- ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;
- for(let x=0;x<=W;x+=42){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
- ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(0,H-26,W,26);
- for(const it of items){
-   ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot);
-   ctx.font='34px serif';ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.fillText(it.t.emoji,0,0);
-   ctx.font='bold 12px sans-serif';ctx.fillStyle=it.t.pts<0?'#ff8a8a':'#ffd76a';
-   ctx.fillText(it.t.label,0,26);ctx.restore();
- }
- ctx.font='44px serif';ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillText('🧑‍🎓',player.x,player.y);
- ctx.fillStyle='rgba(255,215,106,.9)';
- ctx.beginPath();ctx.ellipse(player.x,player.y+30,player.w/2,7,0,0,Math.PI*2);ctx.fill();
+  ctx.save();
+  if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.86;if(shake<.4)shake=0;}
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#263a66');g.addColorStop(1,'#111c33');
+  ctx.fillStyle=g;ctx.fillRect(-14,-14,W+28,H+28);
+  for(const s of stars){
+    const y=(s.y+frame*s.s)%H, a=.25+.55*Math.abs(Math.sin(frame*.03+s.tw));
+    ctx.fillStyle='rgba(255,255,255,'+a+')';ctx.beginPath();ctx.arc(s.x,y,s.r,0,6.283);ctx.fill();
+  }
+  ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=1;
+  for(let x=0;x<=W;x+=42){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  const fg=ctx.createLinearGradient(0,H-30,0,H);fg.addColorStop(0,'rgba(255,215,106,.28)');fg.addColorStop(1,'rgba(255,215,106,.05)');
+  ctx.fillStyle=fg;ctx.fillRect(0,H-28,W,28);
+  for(const it of items){
+    const pulse=1+Math.sin((frame-it.born)*.18)*.07;
+    ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot);ctx.scale(pulse,pulse);
+    ctx.shadowColor=it.t.color;ctx.shadowBlur=it.t.pts>=5?26:15;
+    ctx.font='34px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(it.t.emoji,0,0);
+    ctx.shadowBlur=0;ctx.font='bold 12px sans-serif';ctx.fillStyle=it.t.color;
+    ctx.fillText(it.t.label,0,27);ctx.restore();
+  }
+  for(const p of particles){
+    ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;
+    ctx.shadowColor=p.color;ctx.shadowBlur=10;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r*p.life,0,6.283);ctx.fill();
+  }
+  ctx.globalAlpha=1;ctx.shadowBlur=0;
+  const tilt=Math.max(-.28,Math.min(.28,(player.x-player.px)*.012));
+  const sq=1-Math.abs(squash)*.22;
+  ctx.save();ctx.translate(player.x,player.y);ctx.rotate(tilt);ctx.scale(2-sq,sq);
+  ctx.shadowColor='rgba(255,215,106,.85)';ctx.shadowBlur=22;
+  ctx.font='46px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('🧑‍🎓',0,0);ctx.restore();
+  ctx.fillStyle='rgba(255,215,106,.9)';
+  ctx.beginPath();ctx.ellipse(player.x,player.y+31,player.w/2*(1+Math.abs(squash)*.3),7,0,0,6.283);ctx.fill();
+  for(const f of floaters){
+    ctx.globalAlpha=Math.max(0,f.life);
+    ctx.font='900 '+f.size+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.shadowColor=f.color;ctx.shadowBlur=14;ctx.fillStyle=f.color;
+    ctx.fillText(f.text,f.x,f.y);
+  }
+  ctx.globalAlpha=1;ctx.shadowBlur=0;
+  ctx.restore();
+  if(flash>0){ctx.fillStyle='rgba('+flashColor+','+(flash*.34)+')';ctx.fillRect(0,0,W,H);flash*=.88;if(flash<.02)flash=0;}
+  if(playing&&timeLeft<=5.5){
+    const a=.10+.10*Math.sin(frame*.35);
+    const vg=ctx.createRadialGradient(W/2,H/2,H*.32,W/2,H/2,H*.72);
+    vg.addColorStop(0,'rgba(255,60,60,0)');vg.addColorStop(1,'rgba(255,60,60,'+a+')');
+    ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  }
+}
+function stepFx(dt){
+  const k=dt/16.7;
+  for(const p of particles){p.x+=p.vx*k;p.y+=p.vy*k;p.vy+=.13*k;p.vx*=.985;p.life-=p.decay*k;}
+  particles=particles.filter(p=>p.life>0);
+  for(const f of floaters){f.y-=1.15*k;f.life-=.016*k;}
+  floaters=floaters.filter(f=>f.life>0);
+  squash*=.82;
 }
 function end(){
- playing=false;
- const isBest=score>best;
- if(isBest){best=score;localStorage.setItem('creditCatchBest',best);bestEl.textContent=best;}
- const rank=score>=60?'首席レベル🏆':score>=44?'優等生✨':score>=28?'無事進級🎉':score>=14?'ギリギリ進級😅':'留年危機…💦';
- ovTitle.textContent=rank;
- ovText.innerHTML='獲得した単位は <b style="color:#ffd76a;font-size:20px">'+score+'単位</b>'+(isBest?'<br>自己ベスト更新！':'<br>ベストは'+best+'単位')+'<br>もう一学期いく？';
- startBtn.textContent='もう一度';
- overlay.style.display='flex';
+  playing=false;
+  const isBest=score>best;
+  if(isBest){best=score;localStorage.setItem('creditCatchBest',best);bestEl.textContent=best;popHud(bestEl);}
+  const rank=score>=60?'首席レベル🏆':score>=44?'優等生✨':score>=28?'無事進級🎉':score>=14?'ギリギリ進級😅':'留年危機…💦';
+  ovTitle.textContent=rank;
+  ovText.innerHTML='獲得した単位は <b style="color:#ffd76a;font-size:22px">'+score+'単位</b>'+(isBest?'<br>🎉 自己ベスト更新！':'<br>ベストは'+best+'単位')+'<br>もう一学期いく？';
+  startBtn.textContent='もう一度';
+  for(let i=0;i<5;i++)setTimeout(()=>burst(50+Math.random()*(W-100),90+Math.random()*180,['#ffd76a','#7ef0c9','#ff9ad5','#9fc2ff','#ffe94d'][i],42,5.2),i*150);
+  overlay.style.display='flex';
+  (function confetti(){if(playing)return;frame++;stepFx(16.7);draw();if(particles.length)requestAnimationFrame(confetti);})();
 }
 function loop(ts){
- if(!playing)return;
- const dt=Math.min(50,ts-last);last=ts;
- timeLeft-=dt/1000;
- if(timeLeft<=0){timeLeft=0;timeEl.textContent=0;draw();end();return;}
- timeEl.textContent=Math.ceil(timeLeft);
- if(keys.ArrowLeft)player.x-=5.2;
- if(keys.ArrowRight)player.x+=5.2;
- player.x=Math.max(30,Math.min(W-30,player.x));
- spawnT-=dt;
- if(spawnT<=0){spawn();spawnT=Math.max(300,620-(30-timeLeft)*9);}
- for(const it of items)it.y+=it.vy*(dt/16.7);
- items=items.filter(it=>{
-   if(it.y>player.y-34&&it.y<player.y+22&&Math.abs(it.x-player.x)<player.w/2+12){
-     score=Math.max(0,score+it.t.pts);
-     if(it.t.time)timeLeft=Math.min(45,timeLeft+it.t.time);
-     scoreEl.textContent=score;
-     return false;
-   }
-   return it.y<H+40;
- });
- draw();
- requestAnimationFrame(loop);
+  if(!playing)return;
+  frame++;
+  const dt=Math.min(50,ts-last);last=ts;
+  timeLeft-=dt/1000;
+  if(timeLeft<=0){timeLeft=0;timeEl.textContent=0;draw();end();return;}
+  const tShown=Math.ceil(timeLeft);
+  if(timeEl.textContent!=tShown){timeEl.textContent=tShown;if(tShown<=5)popHud(timeEl);}
+  player.px=player.x;
+  if(keys.ArrowLeft)player.x-=5.6;
+  if(keys.ArrowRight)player.x+=5.6;
+  player.x=Math.max(30,Math.min(W-30,player.x));
+  spawnT-=dt;
+  if(spawnT<=0){spawn();spawnT=Math.max(300,620-(30-timeLeft)*9);}
+  for(const it of items){it.y+=it.vy*(dt/16.7);it.rot+=it.vr;}
+  items=items.filter(it=>{
+    if(it.y>player.y-36&&it.y<player.y+22&&Math.abs(it.x-player.x)<player.w/2+13){
+      if(it.t.pts<0){
+        combo=0;comboEl.textContent='';shake=13;flash=1;flashColor='255,70,70';squash=-1;
+        burst(it.x,it.y,'#ff8a8a',26,4.4);
+        floater(it.x,it.y-26,'−4 💀','#ff8a8a',26);
+      }else{
+        combo++;
+        squash=1;
+        const big=it.t.pts>=5;
+        burst(it.x,it.y,it.t.color,big?44:24,big?5.4:3.8);
+        if(it.t.time){timeLeft=Math.min(45,timeLeft+it.t.time);flash=.7;flashColor='90,240,190';floater(it.x,it.y-26,'+3秒 ☕','#7ef0c9',24);popHud(timeEl);}
+        else floater(it.x,it.y-26,'+'+it.t.pts,it.t.color,big?30:23);
+        if(combo>=3){comboEl.textContent='🔥'+combo+'コンボ';if(combo%5===0)floater(player.x,player.y-74,combo+'コンボ！','#7ef0c9',25);}
+      }
+      score=Math.max(0,score+it.t.pts);
+      scoreEl.textContent=score;popHud(scoreEl);
+      return false;
+    }
+    if(it.y>=H+40&&it.t.pts>0){combo=0;comboEl.textContent='';}
+    return it.y<H+40;
+  });
+  stepFx(dt);
+  draw();
+  requestAnimationFrame(loop);
 }
 function start(){
- score=0;timeLeft=30;items=[];spawnT=0;player.x=W/2;
- scoreEl.textContent=0;timeEl.textContent=30;
- overlay.style.display='none';playing=true;last=performance.now();
- requestAnimationFrame(loop);
+  score=0;timeLeft=30;items=[];particles=[];floaters=[];spawnT=0;combo=0;shake=0;flash=0;
+  player.x=W/2;player.px=W/2;comboEl.textContent='';
+  scoreEl.textContent=0;timeEl.textContent=30;
+  overlay.style.display='none';playing=true;last=performance.now();
+  burst(W/2,H-110,'#ffd76a',36,4.6);
+  requestAnimationFrame(loop);
 }
 startBtn.addEventListener('click',start);
 function moveTo(clientX){
- const r=cv.getBoundingClientRect();
- player.x=(clientX-r.left)/r.width*W;
+  const r=cv.getBoundingClientRect();
+  player.px=player.x;
+  player.x=Math.max(30,Math.min(W-30,(clientX-r.left)/r.width*W));
 }
 cv.addEventListener('pointermove',e=>moveTo(e.clientX));
 cv.addEventListener('pointerdown',e=>moveTo(e.clientX));
